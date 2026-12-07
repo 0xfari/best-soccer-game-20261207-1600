@@ -1,3 +1,8 @@
+// Harbour City Cup — best-soccer-game-20261207-1600 entry (rebuilt 8 Dec 2026).
+// A 5v5 top-down soccer game: Harbour City (blue, player-controlled) vs Northgate
+// (red AI), 3-minute match, synthesized WebAudio, staged ?scene= screenshots.
+// The game itself is plain static files under game/; this file only hands them in.
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and

@@ -1,42 +1,60 @@
-// The crowd in the stands. One job: a ring of fans that bounces when a goal goes in.
-import { PITCH } from './config.js';
+// The crowd: four stands of coloured dots around the pitch. Excitement rises
+// on shots and goals and decays back to a murmur; the dots bounce harder the
+// more excited the stand is. Pure decoration, but it sells a goal.
+import { CFG } from './config.js';
 
-let seed = 7;
-function rnd() {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-}
+const PALETTE = ['#f8fafc', '#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#f87171', '#e879f9', '#fde68a'];
 
-const SHIRTS = ['#f2f2f2', '#ffd94d', '#7fd4ff', '#ff9d7a', '#b7f0a0', '#e8a0d8', '#9aa7ff'];
-
-export function makeCrowd() {
-  const fans = [];
-  const shirt = () => SHIRTS[(rnd() * SHIRTS.length) | 0];
-  for (let x = 70; x <= 1210; x += 26) {
-    fans.push({ x, y: 60 + rnd() * 24, c: shirt(), ph: rnd() * 6.28, sp: 2 + rnd() * 2 });
-    fans.push({ x, y: 664 + rnd() * 24, c: shirt(), ph: rnd() * 6.28, sp: 2 + rnd() * 2 });
+function makeDots(count, w, h) {
+  const dots = [];
+  for (let i = 0; i < count; i++) {
+    dots.push({
+      x: 4 + Math.random() * (w - 8),
+      y: 3 + Math.random() * (h - 6),
+      c: PALETTE[(Math.random() * PALETTE.length) | 0],
+      ph: Math.random() * Math.PI * 2,
+      sp: 1.6 + Math.random() * 1.8,
+    });
   }
-  for (let y = 116; y <= 616; y += 26) {
-    fans.push({ x: 22 + rnd() * 24, y, c: shirt(), ph: rnd() * 6.28, sp: 2 + rnd() * 2 });
-    fans.push({ x: 1234 + rnd() * 24, y, c: shirt(), ph: rnd() * 6.28, sp: 2 + rnd() * 2 });
+  return dots;
+}
+
+export class Crowd {
+  constructor() {
+    const p = CFG.pitch;
+    // Stand bands: top, bottom, left, right of the pitch.
+    this.bands = [
+      { x: p.ox - 26, y: p.oy - 24, w: p.w + 52, h: 20, dots: makeDots(340, p.w + 52, 20) },
+      { x: p.ox - 26, y: p.oy + p.h + 4, w: p.w + 52, h: 20, dots: makeDots(340, p.w + 52, 20) },
+      { x: p.ox - 26, y: p.oy, w: 20, h: p.h, dots: makeDots(150, 20, p.h) },
+      { x: p.ox + p.w + 6, y: p.oy, w: 20, h: p.h, dots: makeDots(150, 20, p.h) },
+    ];
+    this.excitement = 0.25;
+    this.phase = 0;
   }
-  return { fans, excitement: 0, t: 0 };
-}
 
-export function updateCrowd(crowd, dt, excited) {
-  crowd.t += dt;
-  if (excited) crowd.excitement = 1;
-  else crowd.excitement = Math.max(0, crowd.excitement - dt * 0.45);
-}
+  cheer(amount = 1) {
+    this.excitement = Math.min(1, this.excitement + amount);
+  }
 
-export function drawCrowd(ctx, crowd) {
-  for (const f of crowd.fans) {
-    const jump = crowd.excitement > 0
-      ? Math.abs(Math.sin(crowd.t * 10 + f.ph)) * 11 * crowd.excitement
-      : Math.sin(crowd.t * f.sp + f.ph) * 1.2;
-    ctx.fillStyle = f.c;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y - jump, 5, 0, 6.2832);
-    ctx.fill();
+  update(dt) {
+    this.phase += dt * (2 + this.excitement * 9);
+    this.excitement = Math.max(0.18, this.excitement - dt * 0.12);
+  }
+
+  draw(ctx) {
+    for (const b of this.bands) {
+      ctx.fillStyle = CFG.colors.stand;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeStyle = CFG.colors.standEdge;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+      const amp = 0.5 + this.excitement * 3.2;
+      for (const d of b.dots) {
+        const bob = Math.sin(this.phase * d.sp + d.ph) * amp;
+        ctx.fillStyle = d.c;
+        ctx.fillRect(b.x + d.x - 1.4, b.y + d.y + bob - 1.4, 2.8, 2.8);
+      }
+    }
   }
 }

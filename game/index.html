@@ -3,15 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harbour City Cup — 5-a-side Soccer</title>
+<title>Harbour City Cup — 5v5 Soccer</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #062b16; height: 100%; }
-  body { display: flex; align-items: center; justify-content: center; }
-  canvas { display: block; width: 1280px; height: 720px; max-width: 100vw; max-height: 100vh; }
+  html, body { margin: 0; padding: 0; background: #0b1220; min-height: 100%; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, sans-serif; color: #cbd5e1; gap: 10px; padding: 12px;
+    box-sizing: border-box;
+  }
+  canvas {
+    width: min(960px, 100%); height: auto; display: block;
+    border: 2px solid #1e293b; border-radius: 10px;
+    background: #0b1220; touch-action: none;
+  }
+  p { margin: 0; font-size: 13px; text-align: center; line-height: 1.5; }
+  p b { color: #f8fafc; }
+  .home { color: #7fb0ff; }
+  .away { color: #ff9d97; }
 </style>
 </head>
 <body>
-<canvas id="game" width="1280" height="720"></canvas>
+<canvas id="game" width="960" height="660"></canvas>
+<p><b>Harbour City Cup</b> — <span class="home">Harbour City</span> vs <span class="away">Northgate</span>, 5v5, 3-minute match.
+WASD / arrows move &middot; Space pass &middot; F shoot &middot; Shift sprint &middot; P pause &middot; M mute &middot; R restart.</p>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
